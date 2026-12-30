@@ -1,6 +1,14 @@
 CHANGELOG
 =========
 
+v0.8.01
+-------
+Fixes for Gibbon v30.0.05 and the latest v31:
+- Cancel in the Archive, Unarchive and Refresh Participants questions now stops
+  the action. Before, it ran whichever button was pressed.
+- Removing an audience rule or a selected date, and restoring a cancelled or
+  moved meeting, work again.
+
 v0.1.00
 -------
 Initial module skeleton: six tables (meetingsManagerCalendar, meetingsManagerDefinition,

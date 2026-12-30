@@ -20,6 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 use Gibbon\Services\Format;
 use Gibbon\Forms\Form;
 use Gibbon\Forms\DatabaseFormFactory;
+use Gibbon\Forms\Layout\WebLink;
 use Gibbon\Module\MeetingsManager\Domain\MeetingAudienceRuleGateway;
 use Gibbon\Module\MeetingsManager\AudienceResolver;
 
@@ -142,7 +143,11 @@ function meetingsManagerRenderAudienceSection($container, $pdo, $session, Form $
         $listHtml = '<table class="smallIntBorder w-full">';
         foreach ($rules as $rule) {
             $listHtml .= '<tr><td>'.htmlspecialchars($audienceResolver->describeRule($rule)).'</td><td class="w-16 text-right">';
-            $listHtml .= '<a class="text-red-700" href="'.$session->get('absoluteURL').'/modules/Meetings Manager/meeting_manage_edit_audience_deleteProcess.php?meetingsManagerAudienceRuleID='.$rule['meetingsManagerAudienceRuleID'].'&meetingsManagerDefinitionID='.$meetingsManagerDefinitionID.'&gibbonSchoolYearID='.$gibbonSchoolYearID.'" onclick="return confirm(\''.__('Are you sure you want to remove this rule?').'\')">'.__('Remove').'</a>';
+            $listHtml .= meetingsManagerProcessLink(__('Remove'), 'meeting_manage_edit_audience_deleteProcess.php', [
+                'meetingsManagerAudienceRuleID' => $rule['meetingsManagerAudienceRuleID'],
+                'meetingsManagerDefinitionID'   => $meetingsManagerDefinitionID,
+                'gibbonSchoolYearID'            => $gibbonSchoolYearID,
+            ], __('Are you sure you want to remove this rule?'));
             $listHtml .= '</td></tr>';
         }
         $listHtml .= '</table>';
@@ -207,3 +212,36 @@ function meetingsManagerRenderAudienceSection($container, $pdo, $session, Form $
         $row->addElement($addRuleButton);
 }
 
+/**
+ * Click handler that asks first. Gibbon posts links to process scripts through htmx, which ignores
+ * a plain "return confirm()", so Cancel also has to stop the event before htmx sees it.
+ *
+ * @param string $message
+ * @return string JavaScript for an onclick attribute
+ */
+function meetingsManagerConfirm(string $message): string
+{
+    return 'if (!confirm('.json_encode($message).')) { event.stopImmediatePropagation(); return false; }';
+}
+
+/**
+ * A text link to one of this module's process scripts. WebLink adds the form token that Gibbon
+ * requires, which a hand-written link does not have.
+ *
+ * @param string $label
+ * @param string $script  File name of the process script
+ * @param array  $params  URL parameters
+ * @param string $confirm Question to ask before the link is followed
+ * @return string HTML
+ */
+function meetingsManagerProcessLink(string $label, string $script, array $params, string $confirm): string
+{
+    global $session;
+
+    return (new WebLink(htmlspecialchars($label)))
+        ->setURL($session->get('absoluteURL').'/modules/Meetings Manager/'.$script)
+        ->addParams($params)
+        ->addClass('text-red-700')
+        ->onClick(meetingsManagerConfirm($confirm))
+        ->getOutput();
+}

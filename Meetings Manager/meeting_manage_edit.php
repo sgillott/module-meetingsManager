@@ -163,7 +163,11 @@ if (isActionAccessible($guid, $connection2, '/modules/Meetings Manager/meeting_m
             $datesHtml = '<table class="smallIntBorder w-full">';
             foreach ($selectedDates as $selectedDate) {
                 $datesHtml .= '<tr><td>'.Format::date($selectedDate['date']).'</td><td class="w-16 text-right">';
-                $datesHtml .= '<a class="text-red-700" href="'.$session->get('absoluteURL').'/modules/Meetings Manager/meeting_manage_edit_date_deleteProcess.php?meetingsManagerSelectedDateID='.$selectedDate['meetingsManagerSelectedDateID'].'&meetingsManagerDefinitionID='.$meetingsManagerDefinitionID.'&gibbonSchoolYearID='.$gibbonSchoolYearID.'" onclick="return confirm(\''.__('Are you sure you want to remove this date?').'\')">'.__('Remove').'</a>';
+                $datesHtml .= meetingsManagerProcessLink(__('Remove'), 'meeting_manage_edit_date_deleteProcess.php', [
+                    'meetingsManagerSelectedDateID' => $selectedDate['meetingsManagerSelectedDateID'],
+                    'meetingsManagerDefinitionID'   => $meetingsManagerDefinitionID,
+                    'gibbonSchoolYearID'            => $gibbonSchoolYearID,
+                ], __('Are you sure you want to remove this date?'));
                 $datesHtml .= '</td></tr>';
             }
             $datesHtml .= '</table>';

@@ -127,10 +127,6 @@ if (isActionAccessible($guid, $connection2, '/modules/Meetings Manager/meeting_m
             echo '<td class="text-right">';
             if (!$isPast) {
                 $baseURL = $session->get('absoluteURL').'/index.php?q=/modules/Meetings Manager/';
-                // Direct file path, deliberately NOT routed via index.php?q= - this process script
-                // bootstraps its own Gibbon environment with require_once '../../gibbon.php', which
-                // only resolves correctly when the file is requested directly.
-                $deleteProcessURL = $session->get('absoluteURL').'/modules/Meetings Manager/meeting_manage_occurrence_exception_deleteProcess.php';
                 $params = 'meetingsManagerOccurrenceID='.$occurrence['meetingsManagerOccurrenceID'].'&meetingsManagerDefinitionID='.$meetingsManagerDefinitionID.'&gibbonSchoolYearID='.$gibbonSchoolYearID;
 
                 if (!$exception) {
@@ -140,7 +136,11 @@ if (isActionAccessible($guid, $connection2, '/modules/Meetings Manager/meeting_m
                 } else {
                     $restoreLabel = $exception['type'] === 'Cancel' ? __('Restore Meeting') : __('Restore Original Schedule');
                     echo '<a href="'.$baseURL.'meeting_manage_occurrence_exception.php&'.$params.'">'.__('Change').'</a>';
-                    echo ' &middot; <a class="text-red-700" href="'.$deleteProcessURL.'?'.$params.'" onclick="return confirm(\''.__('Are you sure?').'\')">'.htmlspecialchars($restoreLabel).'</a>';
+                    echo ' &middot; '.meetingsManagerProcessLink($restoreLabel, 'meeting_manage_occurrence_exception_deleteProcess.php', [
+                        'meetingsManagerOccurrenceID' => $occurrence['meetingsManagerOccurrenceID'],
+                        'meetingsManagerDefinitionID' => $meetingsManagerDefinitionID,
+                        'gibbonSchoolYearID'          => $gibbonSchoolYearID,
+                    ], __('Are you sure?'));
                 }
             }
             echo '</td>';

@@ -113,19 +113,19 @@ if (isActionAccessible($guid, $connection2, '/modules/Meetings Manager/meeting_m
                 $actions->addAction('refresh', __('Refresh Participants'))
                     ->setIcon('users')
                     ->setURL('/modules/Meetings Manager/meeting_manage_refreshParticipantsProcess.php')->directLink()
-                    ->addConfirmation(__('Re-resolve the audience and update participants on every future generated event for this meeting? Past events are never touched.'));
+                    ->onClick(meetingsManagerConfirm(__('Re-resolve the audience and update participants on every future generated event for this meeting? Past events are never touched.')));
 
                 $actions->addAction('archive', __('Archive Meeting Series'))
                     ->setIcon('archive')
                     ->setURL('/modules/Meetings Manager/meeting_manage_archiveProcess.php')
                     ->directLink()
-                    ->addConfirmation(__('Archive this meeting series? Future generated meetings will be removed from the calendar. Past meetings are not affected. The meeting and its history remain available under Archived Meetings.'));
+                    ->onClick(meetingsManagerConfirm(__('Archive this meeting series? Future generated meetings will be removed from the calendar. Past meetings are not affected. The meeting and its history remain available under Archived Meetings.')));
             } else {
                 $actions->addAction('unarchive', __('Unarchive Meeting Series'))
                     ->setIcon('refresh')
                     ->setURL('/modules/Meetings Manager/meeting_manage_unarchiveProcess.php')
                     ->directLink()
-                    ->addConfirmation(__('Unarchive this meeting series? It becomes Active again, but no Calendar events are generated automatically - review it in Preview and generate when ready.'));
+                    ->onClick(meetingsManagerConfirm(__('Unarchive this meeting series? It becomes Active again, but no Calendar events are generated automatically - review it in Preview and generate when ready.')));
             }
         });
 
